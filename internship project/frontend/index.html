@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChurnSense AI — Customer Churn Prediction</title>
+  <meta name="description" content="AI-powered telecom customer churn prediction system. Enter customer details to instantly predict churn risk." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Animated Background ── -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- ── Header ── -->
+  <header class="site-header">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <span class="logo-text">ChurnSense <span class="logo-ai">AI</span></span>
+    </div>
+    <div class="header-badge">Telecom Analytics</div>
+  </header>
+
+  <!-- ── Hero ── -->
+  <section class="hero">
+    <h1 class="hero-title">Customer Churn <span class="gradient-text">Prediction</span></h1>
+    <p class="hero-sub">
+      Enter customer details below and our Random Forest model will instantly predict
+      whether the customer is at risk of churning — with probability and key risk factors.
+    </p>
+  </section>
+
+  <!-- ── Main Layout ── -->
+  <main class="main-grid">
+
+    <!-- ── LEFT: Form Panel ── -->
+    <section class="form-panel glass-card" aria-label="Customer Details Form">
+      <div class="panel-header">
+        <div class="panel-icon">👤</div>
+        <div>
+          <h2 class="panel-title">Customer Profile</h2>
+          <p class="panel-sub">Fill in the customer's account details</p>
+        </div>
+      </div>
+
+      <form id="churnForm" novalidate>
+
+        <!-- Section: Personal Info -->
+        <fieldset class="form-section">
+          <legend class="section-label">Personal Information</legend>
+          <div class="form-row">
+
+            <div class="form-group">
+              <label for="gender">Gender</label>
+              <select id="gender" name="gender" required>
+                <option value="">Select gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="SeniorCitizen">Senior Citizen</label>
+              <select id="SeniorCitizen" name="SeniorCitizen" required>
+                <option value="">Select</option>
+                <option value="0">No</option>
+                <option value="1">Yes</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="Partner">Partner</label>
+              <select id="Partner" name="Partner" required>
+                <option value="">Select</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="Dependents">Dependents</label>
+              <select id="Dependents" name="Dependents" required>
+                <option value="">Select</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+
+          </div>
+        </fieldset>
+
+        <!-- Section: Account Info -->
+        <fieldset class="form-section">
+          <legend class="section-label">Account & Billing</legend>
+          <div class="form-row">
+
+            <div class="form-group full">
+              <label for="tenure">
+                Tenure (months)
+                <span class="tenure-display" id="tenureDisplay">12 months</span>
+              </label>
+              <input type="range" id="tenure" name="tenure"
+                     min="1" max="72" value="12" class="range-slider"
+                     oninput="document.getElementById('tenureDisplay').textContent = this.value + ' months'" />
+              <div class="range-labels"><span>1</span><span>72</span></div>
+            </div>
+
+            <div class="form-group">
+              <label for="MonthlyCharges">Monthly Charges ($)</label>
+              <input type="number" id="MonthlyCharges" name="MonthlyCharges"
+                     min="18" max="120" step="0.01" placeholder="e.g. 65.50" required />
+            </div>
+
+            <div class="form-group">
+              <label for="TotalCharges">Total Charges ($)</label>
+              <input type="number" id="TotalCharges" name="TotalCharges"
+                     min="18" max="9000" step="0.01" placeholder="e.g. 1200.00" required />
+            </div>
+
+            <div class="form-group">
+              <label for="Contract">Contract Type</label>
+              <select id="Contract" name="Contract" required>
+                <option value="">Select contract</option>
+                <option value="Month-to-month">Month-to-month</option>
+                <option value="One year">One year</option>
+                <option value="Two year">Two year</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="PaperlessBilling">Paperless Billing</label>
+              <select id="PaperlessBilling" name="PaperlessBilling" required>
+                <option value="">Select</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+
+            <div class="form-group full">
+              <label for="PaymentMethod">Payment Method</label>
+              <select id="PaymentMethod" name="PaymentMethod" required>
+                <option value="">Select payment method</option>
+                <option value="Electronic check">Electronic check</option>
+                <option value="Mailed check">Mailed check</option>
+                <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                <option value="Credit card (automatic)">Credit card (automatic)</option>
+              </select>
+            </div>
+
+          </div>
+        </fieldset>
+
+        <!-- Section: Services -->
+        <fieldset class="form-section">
+          <legend class="section-label">Services Subscribed</legend>
+          <div class="form-row">
+
+            <div class="form-group">
+              <label for="PhoneService">Phone Service</label>
+              <select id="PhoneService" name="PhoneService" required>
+                <option value="">Select</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="MultipleLines">Multiple Lines</label>
+              <select id="MultipleLines" name="MultipleLines" required>
+                <option value="">Select</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No phone service">No phone service</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="InternetService">Internet Service</label>
+              <select id="InternetService" name="InternetService" required>
+                <option value="">Select</option>
+                <option value="DSL">DSL</option>
+                <option value="Fiber optic">Fiber optic</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="OnlineSecurity">Online Security</label>
+              <select id="OnlineSecurity" name="OnlineSecurity" required>
+                <option value="">Select</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="OnlineBackup">Online Backup</label>
+              <select id="OnlineBackup" name="OnlineBackup" required>
+                <option value="">Select</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="DeviceProtection">Device Protection</label>
+              <select id="DeviceProtection" name="DeviceProtection" required>
+                <option value="">Select</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="TechSupport">Tech Support</label>
+              <select id="TechSupport" name="TechSupport" required>
+                <option value="">Select</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="StreamingTV">Streaming TV</label>
+              <select id="StreamingTV" name="StreamingTV" required>
+                <option value="">Select</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="StreamingMovies">Streaming Movies</label>
+              <select id="StreamingMovies" name="StreamingMovies" required>
+                <option value="">Select</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+
+          </div>
+        </fieldset>
+
+        <!-- Submit -->
+        <button type="submit" id="predictBtn" class="predict-btn">
+          <span class="btn-icon">🔮</span>
+          <span class="btn-text">Predict Churn</span>
+          <div class="btn-shimmer"></div>
+        </button>
+
+      </form>
+    </section>
+
+    <!-- ── RIGHT: Result Panel ── -->
+    <section class="result-panel" aria-label="Prediction Result" aria-live="polite">
+
+      <!-- Idle state -->
+      <div id="resultIdle" class="idle-state glass-card">
+        <div class="idle-icon">🎯</div>
+        <h3>Ready to Predict</h3>
+        <p>Fill in the customer details on the left and click <strong>Predict Churn</strong> to see the AI analysis.</p>
+      </div>
+
+      <!-- Loading state -->
+      <div id="resultLoading" class="loading-state glass-card" hidden>
+        <div class="spinner"></div>
+        <p>Analyzing customer profile…</p>
+      </div>
+
+      <!-- Result state -->
+      <div id="resultOutput" class="result-output" hidden>
+
+        <!-- Verdict Card -->
+        <div id="verdictCard" class="verdict-card glass-card">
+          <div class="verdict-header">
+            <div id="verdictIcon" class="verdict-icon"></div>
+            <div>
+              <div id="verdictLabel" class="verdict-label"></div>
+              <div id="riskBadge" class="risk-badge"></div>
+            </div>
+          </div>
+
+          <!-- Probability Ring -->
+          <div class="prob-ring-wrap">
+            <svg class="prob-ring" viewBox="0 0 120 120" aria-label="Churn probability ring">
+              <circle class="ring-bg" cx="60" cy="60" r="50" />
+              <circle id="ringFill" class="ring-fill" cx="60" cy="60" r="50"
+                      stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+            </svg>
+            <div class="prob-text">
+              <div id="probValue" class="prob-value">0%</div>
+              <div class="prob-label">Churn Probability</div>
+            </div>
+          </div>
+
+          <!-- Probability Bar -->
+          <div class="prob-bar-wrap">
+            <div class="prob-bar-labels">
+              <span>Safe</span><span>Risk</span>
+            </div>
+            <div class="prob-bar-track">
+              <div id="probBarFill" class="prob-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Churn Reasons Card -->
+        <div class="reasons-card glass-card">
+          <div class="reasons-header">
+            <span>🧠</span>
+            <h3>Why is this customer at risk?</h3>
+          </div>
+          <ul id="reasonsList" class="reasons-list"></ul>
+        </div>
+
+        <!-- Action Recommendation -->
+        <div id="actionCard" class="action-card glass-card"></div>
+
+        <!-- New Prediction Button -->
+        <button id="resetBtn" class="reset-btn">
+          ↩ Predict Another Customer
+        </button>
+
+      </div>
+
+      <!-- Error state -->
+      <div id="resultError" class="error-state glass-card" hidden>
+        <div class="error-icon">⚠️</div>
+        <h3>Prediction Failed</h3>
+        <p id="errorMessage">Something went wrong. Make sure the Flask server is running.</p>
+        <button id="retryBtn" class="reset-btn">Try Again</button>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer class="site-footer">
+    <p>
+      Built with <span class="heart">♥</span> using
+      <strong>Random Forest ML</strong> · <strong>Flask API</strong> · <strong>Vanilla JS</strong>
+    </p>
+    <p class="footer-sub">Final Year Data Science Project · Telecom Customer Analytics</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
